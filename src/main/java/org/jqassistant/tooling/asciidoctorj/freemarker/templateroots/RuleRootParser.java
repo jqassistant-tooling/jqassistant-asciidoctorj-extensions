@@ -9,15 +9,13 @@ import java.nio.file.Paths;
 import java.util.List;
 import java.util.Optional;
 
-import io.smallrye.common.constraint.NotNull;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 import org.jqassistant.tooling.asciidoctorj.freemarker.templateroots.RuleRoot.RuleRootBuilder;
 import org.jqassistant.tooling.asciidoctorj.reportrepo.model.*;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
+@Slf4j
 public class RuleRootParser {
-    private static final Logger LOGGER = LoggerFactory.getLogger(RuleRootParser.class);
 
     private RuleRootParser() {
     }
@@ -31,7 +29,7 @@ public class RuleRootParser {
      *         the directory where the attachments from the rule reports are copied to
      * @return a by freemarker readable RuleRoot instance
      */
-    public static RuleRoot createRuleRoot(@NotNull ExecutableRule rule, @NotNull File outputDirectory, File imagesDirectory) {
+    public static RuleRoot createRuleRoot(ExecutableRule rule, File outputDirectory, File imagesDirectory) {
         RuleRootBuilder builder = RuleRoot.builder();
 
         builder.id(rule.getId());
@@ -61,12 +59,12 @@ public class RuleRootParser {
         }
 
         if (rule instanceof Concept) {
-            LOGGER.debug("Successfully parsed Concept {}.", rule.getId());
+            log.debug("Successfully parsed Concept {}.", rule.getId());
         } else if (rule instanceof Constraint) {
-            LOGGER.debug("Successfully parsed Constraint {}.", rule.getId());
+            log.debug("Successfully parsed Constraint {}.", rule.getId());
         } else {
-            LOGGER.debug("Successfully parsed Rule {}.", rule.getId());
-            LOGGER.warn(
+            log.debug("Successfully parsed Rule {}.", rule.getId());
+            log.warn(
                     "If you are a user of this application please contact the developers of this plugin. If you are the developer, please check the implementation of this logger. The extension seems to be expanded, but the logger is not adapted!");
         }
 
@@ -82,7 +80,7 @@ public class RuleRootParser {
      *         the location the attachments are copied to
      * @return the parse report with adapted links
      */
-    private static Reports parseReports(@NotNull Reports reports, @NotNull File outputDirectory, File imagesDirectory) {
+    private static Reports parseReports(Reports reports, File outputDirectory, File imagesDirectory) {
         Reports.ReportsBuilder repBuilder = Reports.builder();
 
         for (URLWithLabel image : reports.getImages()) {
@@ -108,17 +106,17 @@ public class RuleRootParser {
         return repBuilder.build();
     }
 
-    private static String copyAttachmentAndRelativizePath(@NotNull String link, @NotNull File targetDirectory) {
+    private static String copyAttachmentAndRelativizePath(String link, File targetDirectory) {
         URI uri;
         try {
             uri = new URI(link);
         } catch (URISyntaxException e) {
-            LOGGER.warn("Cannot create URI from {}", link);
+            log.warn("Cannot create URI from {}", link);
             return link;
         }
 
         if (uri.getScheme() == null) {
-            LOGGER.warn("URI '{}' has no scheme. JQA should not produce a URI without a scheme. Please contact developer!", uri);
+            log.warn("URI '{}' has no scheme. JQA should not produce a URI without a scheme. Please contact developer!", uri);
             return link;
         }
 
@@ -132,7 +130,7 @@ public class RuleRootParser {
         try {
             file = new File(uri);
         } catch (Exception e) {
-            LOGGER.warn("Cannot find File from uri {}", uri);
+            log.warn("Cannot find File from uri {}", uri);
             return targetDirectory.getAbsoluteFile()
                     .toPath()
                     .relativize(path)
@@ -165,14 +163,14 @@ public class RuleRootParser {
         try {
             FileUtils.copyToDirectory(file, targetDirectory);
         } catch (IOException | IllegalArgumentException e2) {
-            LOGGER.warn("Cannot copy file {} to {}. Maybe the targetDirectory is assigned incorrectly.", uri, targetDirectory);
+            log.warn("Cannot copy file {} to {}. Maybe the targetDirectory is assigned incorrectly.", uri, targetDirectory);
             return targetDirectory.getAbsoluteFile()
                     .toPath()
                     .relativize(path)
                     .toString();
         }
 
-        LOGGER.debug("Copied reports attachment file from {} to targetDirectory {}.", file.getAbsolutePath(), targetDirectory.getAbsolutePath());
+        log.debug("Copied reports attachment file from {} to targetDirectory {}.", file.getAbsolutePath(), targetDirectory.getAbsolutePath());
         return path.getFileName()
                 .toString();
 
@@ -203,7 +201,7 @@ public class RuleRootParser {
         if (result.getSuppressedRows() != null && !result.getSuppressedRows()
                 .isEmpty()) {
             for (Result.SuppressedRow suppressedRow : result.getSuppressedRows()) {
-                RuleRoot.SuppressedRowRoot.SuppressedRowRootBuilder suppressedRowRootBuilder = RuleRoot.SuppressedRowRoot.builder()
+                RuleRoot.SuppressedRowRoot.SuppressedRowRootBuilder<?, ?> suppressedRowRootBuilder = RuleRoot.SuppressedRowRoot.builder()
                         .reason(suppressedRow.getReason())
                         .until(suppressedRow.getUntil());
 

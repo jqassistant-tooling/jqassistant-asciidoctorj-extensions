@@ -7,7 +7,7 @@ import java.util.List;
 
 import freemarker.template.Template;
 import freemarker.template.TemplateException;
-import io.smallrye.common.constraint.NotNull;
+import lombok.extern.slf4j.Slf4j;
 import org.asciidoctor.ast.Document;
 import org.asciidoctor.extension.Preprocessor;
 import org.asciidoctor.extension.PreprocessorReader;
@@ -15,15 +15,13 @@ import org.asciidoctor.extension.Reader;
 import org.jqassistant.tooling.asciidoctorj.freemarker.TemplateRepo;
 import org.jqassistant.tooling.asciidoctorj.processors.attributes.ProcessAttributes;
 import org.jqassistant.tooling.asciidoctorj.processors.attributes.ProcessAttributesFactory;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
+@Slf4j
 public class IconEnabler extends Preprocessor {
-    private static final Logger LOGGER = LoggerFactory.getLogger(IconEnabler.class);
     String templateName = "IconEnabler";
     TemplateRepo templateRepo;
 
-    public IconEnabler(@NotNull TemplateRepo templateRepo) {
+    public IconEnabler(TemplateRepo templateRepo) {
         this.templateRepo = templateRepo;
     }
 
@@ -51,7 +49,7 @@ public class IconEnabler extends Preprocessor {
         lines.addAll(0, List.of(addedLines));
         reader.restoreLines(lines);
 
-        LOGGER.debug("Added icon configuration to top of the adoc");
+        log.debug("Added icon configuration to top of the adoc");
         return reader;
     }
 }

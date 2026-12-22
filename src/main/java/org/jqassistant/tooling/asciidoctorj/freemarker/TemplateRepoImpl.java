@@ -11,13 +11,11 @@ import freemarker.cache.TemplateLoader;
 import freemarker.template.Configuration;
 import freemarker.template.Template;
 import freemarker.template.TemplateExceptionHandler;
-import io.smallrye.common.constraint.NotNull;
+import lombok.extern.slf4j.Slf4j;
 import org.jqassistant.tooling.asciidoctorj.processors.attributes.ProcessAttributes;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
+@Slf4j
 public class TemplateRepoImpl implements TemplateRepo {
-    private static final Logger LOGGER = LoggerFactory.getLogger(TemplateRepoImpl.class);
 
     Configuration cfg;
     TemplateLoader defaultLoader;
@@ -28,7 +26,7 @@ public class TemplateRepoImpl implements TemplateRepo {
     }
 
     @Override
-    public Template findTemplate(@NotNull ProcessAttributes attributes, @NotNull String templateName) {
+    public Template findTemplate(ProcessAttributes attributes, String templateName) {
         if (!cfg.isTemplateLoaderExplicitlySet()) {
             String templatesPath = attributes.getTemplatesPath();
             if (templatesPath != null) {
@@ -40,12 +38,12 @@ public class TemplateRepoImpl implements TemplateRepo {
                 }
                 MultiTemplateLoader mtl = new MultiTemplateLoader(new TemplateLoader[] { fileTemplateLoader, defaultLoader });
                 cfg.setTemplateLoader(mtl);
-                LOGGER.info(
+                log.info(
                         "Template loading location set to {}. If template is not defined in this location, the extension will default to the respective default template.",
                         templatesPath);
             } else {
                 cfg.setTemplateLoader(defaultLoader);
-                LOGGER.info("Template loading is set default templates. If you want to define your own templates, check the README.adoc for this extension");
+                log.info("Template loading is set default templates. If you want to define your own templates, check the README.adoc for this extension");
             }
         }
 
@@ -56,7 +54,7 @@ public class TemplateRepoImpl implements TemplateRepo {
             throw new IllegalStateException(
                     "No valid Template with name \"" + templateName + "\" found neither in custom template location nor in default template location");
         }
-        LOGGER.debug("Template {} loaded", templateName);
+        log.debug("Template {} loaded", templateName);
         return template;
     }
 

@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 import freemarker.template.TemplateException;
-import io.smallrye.common.constraint.NotNull;
+import lombok.extern.slf4j.Slf4j;
 import org.asciidoctor.ast.Document;
 import org.asciidoctor.extension.IncludeProcessor;
 import org.asciidoctor.extension.PreprocessorReader;
@@ -19,11 +19,9 @@ import org.jqassistant.tooling.asciidoctorj.processors.attributes.ProcessAttribu
 import org.jqassistant.tooling.asciidoctorj.reportrepo.ReportRepo;
 import org.jqassistant.tooling.asciidoctorj.reportrepo.model.Concept;
 import org.jqassistant.tooling.asciidoctorj.reportrepo.model.Constraint;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
+@Slf4j
 public abstract class AbstractIncludeProcessor extends IncludeProcessor {
-    private static final Logger LOGGER = LoggerFactory.getLogger(AbstractIncludeProcessor.class);
 
     private static final String PREFIX = "jQAssistant:";
 
@@ -34,8 +32,8 @@ public abstract class AbstractIncludeProcessor extends IncludeProcessor {
 
     String target;
 
-    protected AbstractIncludeProcessor(@NotNull ReportRepo reportRepository, @NotNull TemplateRepo templateRepo, @NotNull String target,
-            @NotNull List<String> templateNames) {
+    protected AbstractIncludeProcessor(ReportRepo reportRepository, TemplateRepo templateRepo, String target,
+            List<String> templateNames) {
         this.repo = reportRepository;
         this.templateRepo = templateRepo;
         this.templateNames = templateNames;
@@ -49,7 +47,7 @@ public abstract class AbstractIncludeProcessor extends IncludeProcessor {
 
     @Override
     public void process(Document document, PreprocessorReader reader, String target, Map<String, Object> attributeMap) {
-        LOGGER.debug("Starting to process include for {}", target);
+        log.debug("Starting to process include for {}", target);
 
         ProcessAttributes attributes = ProcessAttributesFactory.createProcessAttributesInclude(document, attributeMap);
 
@@ -57,7 +55,7 @@ public abstract class AbstractIncludeProcessor extends IncludeProcessor {
             reader.pushInclude("Error while rendering " + target
                             + ". Your report xml file location isn't set properly! Please set the destination of your jqassistant-report.xml via the global document attributes for your asciidoctor. Also check the logged warning for information about what exactly your ReportPath property is set to.",
                     target, "", 1, attributeMap);
-            LOGGER.warn("Failed to process include for {}", target);
+            log.warn("Failed to process include for {}", target);
             return;
         }
 
@@ -65,7 +63,7 @@ public abstract class AbstractIncludeProcessor extends IncludeProcessor {
 
         reader.pushInclude(fillTemplates(root, attributes), target, "", 1, attributeMap);
 
-        LOGGER.debug("Finished to process include for {}", target);
+        log.debug("Finished to process include for {}", target);
     }
 
     /**
@@ -77,7 +75,7 @@ public abstract class AbstractIncludeProcessor extends IncludeProcessor {
      *         the ProcessAttribute instance. May optionally be filled with: templatesPath
      * @return the from template and root produced String
      */
-    private String fillTemplates(@NotNull RulesRoot root, @NotNull ProcessAttributes attributes) {
+    private String fillTemplates(RulesRoot root, ProcessAttributes attributes) {
         Writer writer = new StringWriter();
 
         List<String> tNames;
@@ -86,11 +84,11 @@ public abstract class AbstractIncludeProcessor extends IncludeProcessor {
                 .isEmpty() && root.getConstraints()
                 .isEmpty()) {
             tNames = List.of("NoResult");
-            LOGGER.debug("Filters for concepts {} and constraints {} returned no matching Rules!", attributes.getConceptIdFilter(),
+            log.debug("Filters for concepts {} and constraints {} returned no matching Rules!", attributes.getConceptIdFilter(),
                     attributes.getConstraintIdFilter());
         } else {
             tNames = templateNames;
-            LOGGER.debug("Starting to fill templates {}", tNames);
+            log.debug("Starting to fill templates {}", tNames);
         }
 
         for (String tName : tNames) {
@@ -118,10 +116,10 @@ public abstract class AbstractIncludeProcessor extends IncludeProcessor {
      *         the ProcessAttribute instance. Should at least contain: reportPath, outputDirectory! May optionally be filled with: conceptIdFilter, constraintIdFilter
      * @return rootElement for data-structure
      */
-    RulesRoot fillDataStructure(@NotNull ProcessAttributes attributes) {
+    RulesRoot fillDataStructure(ProcessAttributes attributes) {
         RulesRoot.RulesRootBuilder rootBuilder = RulesRoot.builder();
 
-        LOGGER.debug("Starting to fill RulesRoot with for {} matching concepts and for {} matching constraints.", attributes.getConceptIdFilter(),
+        log.debug("Starting to fill RulesRoot with for {} matching concepts and for {} matching constraints.", attributes.getConceptIdFilter(),
                 attributes.getConstraintIdFilter());
 
         //Show concepts only if concepts filter exits or if no filter exists at all

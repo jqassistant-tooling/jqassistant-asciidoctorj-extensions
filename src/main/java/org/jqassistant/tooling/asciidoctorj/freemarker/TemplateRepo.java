@@ -1,7 +1,6 @@
 package org.jqassistant.tooling.asciidoctorj.freemarker;
 
 import freemarker.template.Template;
-import io.smallrye.common.constraint.NotNull;
 import org.jqassistant.tooling.asciidoctorj.processors.attributes.ProcessAttributes;
 
 public interface TemplateRepo {
@@ -18,6 +17,6 @@ public interface TemplateRepo {
      *         file name of the wanted template
      * @return the Template with corresponding name; either loaded from custom or default location
      */
-    Template findTemplate(@NotNull ProcessAttributes attributes, @NotNull String templateName);
+    Template findTemplate(ProcessAttributes attributes, String templateName);
 
 }

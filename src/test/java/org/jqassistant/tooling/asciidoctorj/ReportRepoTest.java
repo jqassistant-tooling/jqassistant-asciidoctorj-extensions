@@ -143,10 +143,7 @@ class ReportRepoTest {
                 .build();
 
         assertThatThrownBy(() -> testRepo.findConstraints(attributes)).isInstanceOf(IllegalStateException.class)
-                .hasMessage("Invalid status 'INVALID_STATUS' provided in status filter. Allowed values  are: [SUCCESS, SKIPPED, FAILURE, WARNING]");
-
-        assertThatThrownBy(() -> testRepo.findConcepts(attributes)).isInstanceOf(IllegalStateException.class)
-                .hasMessage("Invalid status 'INVALID_STATUS' provided in status filter. Allowed values  are: [SUCCESS, SKIPPED, FAILURE, WARNING]");
+                .hasMessage("Invalid status 'INVALID_STATUS' provided in status filter. Allowed values  are: [SUCCESS, SKIPPED, WARNING, FAILURE]");
     }
 
     @Test

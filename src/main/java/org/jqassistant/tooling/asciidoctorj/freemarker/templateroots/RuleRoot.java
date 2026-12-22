@@ -4,7 +4,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
-import io.smallrye.common.constraint.NotNull;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Singular;
@@ -65,7 +64,7 @@ public class RuleRoot implements Comparable<RuleRoot> {
     //---------------------------------------------------
 
     @Override
-    public int compareTo(@NotNull RuleRoot other) {
+    public int compareTo(RuleRoot other) {
         // Sorting by Status Level increasing
         int statusComparison;
         statusComparison = Integer.compare(this.status.getLevel(), other.status.getLevel());

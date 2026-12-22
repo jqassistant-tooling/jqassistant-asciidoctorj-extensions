@@ -5,14 +5,12 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
-import io.smallrye.common.constraint.NotNull;
+import lombok.extern.slf4j.Slf4j;
 import org.jqassistant.schema.report.v2.*;
 import org.jqassistant.tooling.asciidoctorj.reportrepo.model.*;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
+@Slf4j
 public class ReportParser {
-    private static final Logger LOGGER = LoggerFactory.getLogger(ReportParser.class);
 
     private static final ReportParser INSTANCE = new ReportParser();
 
@@ -27,12 +25,12 @@ public class ReportParser {
      *         the place where the underlying xml is located
      * @return a ParsedReport created from xml file
      */
-    public ParsedReport parseReportXml(@NotNull String fileDestination) {
+    public ParsedReport parseReportXml(String fileDestination) {
         ReportReader reportReader = ReportReader.getInstance();
 
-        LOGGER.debug("Parsing xml-report from {}", fileDestination);
+        log.debug("Parsing xml-report from {}", fileDestination);
         JqassistantReport report = reportReader.read(new File(fileDestination));
-        LOGGER.info("Successfully parsed xml-report from {}", fileDestination);
+        log.info("Successfully parsed xml-report from {}", fileDestination);
 
         return parseReport(report);
     }
@@ -44,7 +42,7 @@ public class ReportParser {
      *         a JqassistantReport (received from a ReportReader)
      * @return a ParsedReport created from JqassistantReport instance
      */
-    private ParsedReport parseReport(@NotNull JqassistantReport report) {
+    private ParsedReport parseReport(JqassistantReport report) {
         List<ReferencableRuleType> nodes = report.getGroupOrConceptOrConstraint();
         ParsedReport parsedReport = new ParsedReport();
 
@@ -55,7 +53,7 @@ public class ReportParser {
         return parsedReport;
     }
 
-    private VerificationResult parseVerificationResult(@NotNull VerificationResultType node) {
+    private VerificationResult parseVerificationResult(VerificationResultType node) {
         return VerificationResult.builder()
                 .success(node.isSuccess())
                 .rowCount(node.getRowCount())
@@ -72,7 +70,7 @@ public class ReportParser {
      *         the node that will be parsed
      * @return the Rule that was generated from the node
      */
-    private Rule parseNode(@NotNull ParsedReport parsedReport, @NotNull ReferencableRuleType node) {
+    private Rule parseNode(ParsedReport parsedReport, ReferencableRuleType node) {
         Rule rule = null;
 
         if (node instanceof GroupType) {
@@ -113,7 +111,7 @@ public class ReportParser {
      *         the GroupNode that will be parsed
      * @return the Group that is generated from the node
      */
-    private Group parseGroup(@NotNull ParsedReport parsedReport, @NotNull GroupType groupNode) {
+    private Group parseGroup(ParsedReport parsedReport, GroupType groupNode) {
         Group.GroupBuilder<?, ?> groupBuilder = Group.builder()
                 .id(groupNode.getId())
                 .duration(groupNode.getDuration());
@@ -140,7 +138,7 @@ public class ReportParser {
      *         the Node from which the Concept will be generated
      * @return the Concept that is generated from the node
      */
-    private Concept parseConcept(@NotNull ConceptType conceptNode) {
+    private Concept parseConcept(ConceptType conceptNode) {
         return Concept.builder()
                 .verificationResult(parseVerificationResult(conceptNode.getVerificationResult()))
                 .status(Status.builder()
@@ -173,7 +171,7 @@ public class ReportParser {
      *         the Node from which the Constraint will be generated
      * @return the Constraint that is generated from the node
      */
-    private Constraint parseConstraint(@NotNull ConstraintType constraintNode) {
+    private Constraint parseConstraint(ConstraintType constraintNode) {
         return Constraint.builder()
                 .status(Status.builder()
                         .value(constraintNode.getStatus()
@@ -206,7 +204,7 @@ public class ReportParser {
      *         the Node from which the Result will be generated
      * @return the Result that is generated from the node
      */
-    private Result parseResult(@NotNull ResultType resultNode) {
+    private Result parseResult(ResultType resultNode) {
         if (resultNode == null)
             return Result.EMPTY_RESULT;
 
@@ -262,7 +260,7 @@ public class ReportParser {
      *         the Node from which the Reports will be generated
      * @return the Reports that is generated from the node
      */
-    private Reports parseReports(@NotNull ReportsType reportsNode) {
+    private Reports parseReports(ReportsType reportsNode) {
         if (reportsNode == null)
             return Reports.EMPTY_REPORTS;
 
