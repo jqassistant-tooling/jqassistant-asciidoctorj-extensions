@@ -3,7 +3,6 @@ package org.jqassistant.tooling.asciidoctorj.xmlparsing;
 import java.util.HashMap;
 import java.util.Map;
 
-import io.smallrye.common.constraint.NotNull;
 import lombok.Getter;
 import org.jqassistant.tooling.asciidoctorj.reportrepo.model.Concept;
 import org.jqassistant.tooling.asciidoctorj.reportrepo.model.Constraint;
@@ -19,15 +18,15 @@ public class ParsedReport {
     private final Map<String, Concept> concepts = new HashMap<>();
     private final Map<String, Constraint> constraints = new HashMap<>();
 
-    public void addGroup(@NotNull Group group) {
+    public void addGroup(Group group) {
         groups.put(group.getId(), group);
     }
 
-    public void addConcept(@NotNull Concept concept) {
+    public void addConcept(Concept concept) {
         concepts.put(concept.getId(), concept);
     }
 
-    public void addConstraint(@NotNull Constraint constraint) {
+    public void addConstraint(Constraint constraint) {
         constraints.put(constraint.getId(), constraint);
     }
 

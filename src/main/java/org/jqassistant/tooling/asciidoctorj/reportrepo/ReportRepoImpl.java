@@ -3,26 +3,23 @@ package org.jqassistant.tooling.asciidoctorj.reportrepo;
 import java.io.File;
 import java.util.*;
 
-import com.buschmais.jqassistant.core.report.api.model.Result;
-
-import io.smallrye.common.constraint.NotNull;
 import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
+import org.jqassistant.schema.report.v2.StatusEnumType;
 import org.jqassistant.tooling.asciidoctorj.processors.attributes.ProcessAttributes;
 import org.jqassistant.tooling.asciidoctorj.reportrepo.model.*;
 import org.jqassistant.tooling.asciidoctorj.xmlparsing.ParsedReport;
 import org.jqassistant.tooling.asciidoctorj.xmlparsing.ReportParser;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import static com.buschmais.jqassistant.core.rule.api.filter.RuleFilter.matches;
 import static java.util.Arrays.stream;
 import static java.util.stream.Collectors.toSet;
 
+@Slf4j
 @Getter
 public class ReportRepoImpl implements ReportRepo {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(ReportRepoImpl.class);
-    private static final Set<String> STATUSES = stream(Result.Status.values()).map(Enum::toString)
+    private static final Set<String> STATUSES = stream(StatusEnumType.values()).map(Enum::toString)
             .collect(toSet());
     private final ReportParser reportParser;
     private boolean initialized = false;
@@ -30,13 +27,13 @@ public class ReportRepoImpl implements ReportRepo {
     private Map<String, Concept> concepts = new HashMap<>();
     private Map<String, Constraint> constraints = new HashMap<>();
 
-    public ReportRepoImpl(@NotNull ReportParser reportParser) {
+    public ReportRepoImpl(ReportParser reportParser) {
         this.reportParser = reportParser;
     }
 
-    private void initialize(@NotNull ProcessAttributes attributes) {
+    private void initialize(ProcessAttributes attributes) {
         if (!isInitialized()) {
-            LOGGER.debug("initializing reportRepo");
+            log.debug("initializing reportRepo");
             String reportPath = attributes.getReportPath();
             File reportFile = new File(reportPath);
 
@@ -47,9 +44,9 @@ public class ReportRepoImpl implements ReportRepo {
                 this.constraints = report.getConstraints();
 
                 initialized = true;
-                LOGGER.debug("successfully initialized reportRepo");
+                log.debug("successfully initialized reportRepo");
             } else {
-                LOGGER.warn("jQAssistant Report XML not found at: {}. Any rule includes will remain empty.", reportPath);
+                log.warn("jQAssistant Report XML not found at: {}. Any rule includes will remain empty.", reportPath);
             }
         }
     }
